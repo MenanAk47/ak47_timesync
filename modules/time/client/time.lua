@@ -116,7 +116,7 @@ end)
 -- Network Event: Update Time (Smooth or Instant)
 RegisterNetEvent('ak47_timesync:client:updateTime', function(data, transitionSpeed, forcedInstant)
     if ClientTime.paused then return end
-    if forcedInstant then
+    if forcedInstant or ClientTime.freeze then
         ClientTime.forcedInstantTimeUpdate = true
         ClientTime.hours = data.hours
         ClientTime.mins = data.mins
@@ -144,7 +144,7 @@ end)
 CreateThread(function()
     SetGameMinuteDuration(Config.MinuteDuration or 2000)
     while true do
-        if ClientTime.freeze and not ClientTime.paused then
+        if ClientTime.freeze and not ClientTime.paused and not ClientTime.isTransitioning then
             NetworkOverrideClockTime(ClientTime.hours, ClientTime.mins, ClientTime.seconds)
             Wait(100)
         else

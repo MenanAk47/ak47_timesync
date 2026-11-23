@@ -52,7 +52,7 @@ RegisterNetEvent('qb-weathersync:client:EnableSync', function()
 end)
 
 RegisterNetEvent('vSync:toggle', function(boolean)
-    Ak47TimeSync.Client.SetPauseSync(boolean)
+    ClientTime.freeze = boolean == true
 end)
 
 -- ====================================================================
@@ -104,20 +104,30 @@ end)
 for _, evt in ipairs({'vSync:updateTime', 'qb-weathersync:client:SyncTime'}) do
     RegisterNetEvent(evt, function(baseTime, timeOffset, freeze)
         if Ak47TimeSync.Client.IsSyncPaused() then return end
+        if freeze ~= nil then
+            ClientTime.freeze = freeze == true
+        end
         if type(baseTime) == 'number' and type(timeOffset) == 'number' then
             local totalMins = (baseTime or 0) + (timeOffset or 0)
             local hours = math.floor((totalMins / 60) % 24)
             local mins = math.floor(totalMins % 60)
-            if ClientTime.hours ~= hours or ClientTime.mins ~= mins then
+            if ClientTime.freeze then
+                ClientTime.hours = hours
+                ClientTime.mins = mins
+                ClientTime.seconds = 0
+                NetworkOverrideClockTime(hours, mins, 0)
+            elseif ClientTime.hours ~= hours or ClientTime.mins ~= mins then
                 SmoothChangeTime({ hours = hours, mins = mins, seconds = 0 }, 5)
             end
         elseif type(baseTime) == 'number' and type(timeOffset) == 'nil' and freeze == nil then
-            if ClientTime.hours ~= baseTime then
+            if ClientTime.freeze then
+                ClientTime.hours = baseTime
+                ClientTime.mins = 0
+                ClientTime.seconds = 0
+                NetworkOverrideClockTime(baseTime, 0, 0)
+            elseif ClientTime.hours ~= baseTime then
                 SmoothChangeTime({ hours = baseTime, mins = 0, seconds = 0 }, 5)
             end
-        end
-        if freeze ~= nil then
-            ClientTime.freeze = freeze == true
         end
     end)
 end

@@ -45,7 +45,7 @@ RegisterNetEvent('ak47_timesync:client:syncState', function(state, forcedInstant
     local isPaused = (ClientTime and ClientTime.paused) or (PauseSync and PauseSync.state)
 
     if not isPaused then
-        if forcedInstant then
+        if forcedInstant or ClientTime.freeze then
             ClientTime.forcedInstantTimeUpdate = true
             NetworkOverrideClockTime(state.hours, state.mins, state.seconds or 0)
         else

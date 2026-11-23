@@ -131,6 +131,10 @@ function SyncState.Broadcast(targetSource, forcedInstant)
 end
 
 function SyncState.SetTime(source, hours, mins, seconds, transitionSpeed, forcedInstant)
+    if SyncState.freezeTime then
+        forcedInstant = true
+        transitionSpeed = 0
+    end
     SyncState.hours = tonumber(hours) % 24
     SyncState.mins = tonumber(mins) % 60
     SyncState.seconds = tonumber(seconds or 0) % 60
